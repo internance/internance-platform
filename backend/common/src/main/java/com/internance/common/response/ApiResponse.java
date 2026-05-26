@@ -12,6 +12,21 @@ public record ApiResponse<T>(
 		Instant timestamp
 ) {
 
+	public ApiResponse {
+		if (success && error != null) {
+			throw new IllegalArgumentException("Successful response must not carry an error payload");
+		}
+		if (!success && data != null) {
+			throw new IllegalArgumentException("Failed response must not carry data");
+		}
+		if (!success && error == null) {
+			throw new IllegalArgumentException("Failed response must carry an error payload");
+		}
+		if (timestamp == null) {
+			timestamp = Instant.now();
+		}
+	}
+
 	public static <T> ApiResponse<T> ok(T data) {
 		return new ApiResponse<>(true, data, null, Instant.now());
 	}

@@ -6,6 +6,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -56,12 +58,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			HttpHeaders headers,
 			HttpStatusCode status,
 			WebRequest request) {
-		String message = ex.getBindingResult().getFieldErrors().stream()
-				.map(e -> e.getField() + " " + e.getDefaultMessage())
+		String message = ex.getBindingResult().getAllErrors().stream()
+				.map(GlobalExceptionHandler::formatObjectError)
 				.collect(Collectors.joining(", "));
 		log.warn("MethodArgumentNotValidException: {}", message);
 		return ResponseEntity
 				.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.error(CommonErrorCode.INVALID_INPUT.code(), message));
+	}
+
+	private static String formatObjectError(ObjectError error) {
+		if (error instanceof FieldError fieldError) {
+			return fieldError.getField() + " " + fieldError.getDefaultMessage();
+		}
+		return error.getObjectName() + " " + error.getDefaultMessage();
 	}
 }
