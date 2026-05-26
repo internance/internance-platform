@@ -1,0 +1,6 @@
+rootProject.name = 'internance-platform'
+
+include 'common'
+include 'aiservice'
+include 'dataservice'
+include 'searchservice'
